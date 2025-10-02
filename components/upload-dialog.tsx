@@ -73,7 +73,7 @@ export function UploadDialog({ onUpload }: UploadDialogProps) {
         reader.readAsDataURL(selectedFile)
       }).then(data => data.split(',')[1]) // Remove data:image/...;base64, prefix
 
-      // Upload to S3 via API
+      // Upload via API
       const response = await fetch('/api/upload', {
         method: 'POST',
         headers: {
@@ -106,6 +106,7 @@ export function UploadDialog({ onUpload }: UploadDialogProps) {
         likes: 0,
         createdAt: new Date().toISOString(),
         tags: [category], // Use category as a tag
+        category,
       }
 
       // Add to localStorage for persistence (mock database)
