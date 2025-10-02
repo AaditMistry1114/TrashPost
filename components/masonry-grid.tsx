@@ -30,19 +30,21 @@ function PinCard({ pin, currentUserId, onDelete }: PinCardProps) {
 
   const handleDelete = async () => {
     try {
-      // Delete from server
-      const response = await fetch('/api/delete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          key: pin.key, // Assuming pin has key from upload
-        }),
-      })
+      // Delete from server if key exists
+      if (pin.key) {
+        const response = await fetch('/api/delete', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            key: pin.key,
+          }),
+        })
 
-      if (!response.ok) {
-        throw new Error('Delete failed')
+        if (!response.ok) {
+          throw new Error('Delete failed')
+        }
       }
 
       // Remove from localStorage
