@@ -97,6 +97,7 @@ export function UploadDialog({ onUpload }: UploadDialogProps) {
         title,
         description,
         imageUrl,
+        key,
         imageWidth: 300, // Default width, could be calculated from actual image
         imageHeight: 400, // Default height, could be calculated from actual image
         userId: user.id,

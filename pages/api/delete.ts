@@ -15,7 +15,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: "Missing required field: key" });
     }
 
-    const filePath = path.join(process.cwd(), "public", "uploads", key);
+    const filePath = path.join(process.cwd(), "public", "myuploads", key);
 
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

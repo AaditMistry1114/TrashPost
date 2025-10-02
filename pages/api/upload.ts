@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: "Missing required fields" });
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    const uploadsDir = path.join(process.cwd(), "public", "myuploads");
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
@@ -35,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     fs.writeFileSync(filePath, buffer);
 
-    const imageUrl = `/uploads/${uniqueFileName}`;
+    const imageUrl = `/myuploads/${uniqueFileName}`;
 
     return res.status(200).json({ imageUrl, key: uniqueFileName });
   } catch (error) {
