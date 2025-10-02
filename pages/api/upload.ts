@@ -1,41 +1,45 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import formidable, { Fields, Files } from 'formidable';
-import fs from 'fs/promises';
-import { uploadToS3 } from '../../lib/s3';
+import type { NextApiRequest, NextApiResponse } from "next";
+import { v4 as uuidv4 } from "uuid";
+import path from "path";
+import fs from "fs";
 
 export const config = {
   api: {
-    bodyParser: false,
+    bodyParser: {
+      sizeLimit: "10mb",
+    },
   },
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== "POST") {
+    res.setHeader("Allow", ["POST"]);
+    return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 
-  const form = formidable({ multiples: false });
+  try {
+    const { fileName, fileType, fileContentBase64 } = req.body;
 
-  form.parse(req, async (err: any, fields: Fields, files: Files) => {
-    if (err) {
-      return res.status(500).json({ error: 'Error parsing form' });
+    if (!fileName || !fileType || !fileContentBase64) {
+      return res.status(400).json({ error: "Missing required fields" });
     }
 
-    const file = files.file;
-    if (!file) {
-      return res.status(400).json({ error: 'No file provided' });
+    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    const key = `uploads/${Date.now()}-${file.originalFilename}`;
-    const bucket = process.env.S3_BUCKET!;
+    const uniqueFileName = `${uuidv4()}-${fileName}`;
+    const filePath = path.join(uploadsDir, uniqueFileName);
+    const buffer = Buffer.from(fileContentBase64, "base64");
 
-    try {
-      const buffer = await fs.readFile(file.filepath);
-      const url = await uploadToS3(buffer, bucket, key, file.mimetype!);
-      await fs.unlink(file.filepath); // Clean up temp file
-      res.status(200).json({ url });
-    } catch (error) {
-      res.status(500).json({ error: 'Upload failed' });
-    }
-  });
+    fs.writeFileSync(filePath, buffer);
+
+    const imageUrl = `/uploads/${uniqueFileName}`;
+
+    return res.status(200).json({ imageUrl, key: uniqueFileName });
+  } catch (error) {
+    console.error("Upload error:", error);
+    return res.status(500).json({ error: "Failed to upload file" });
+  }
 }
